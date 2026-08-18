@@ -1,7 +1,7 @@
 import { Routes, Route, Link } from "react-router-dom";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
-import ReactionGame from "./games/ReactionGame.jsx";
+import { GAMES } from "./games/registry.js";
 import { useAuth } from "./context/AuthContext.jsx";
 
 export default function App() {
@@ -12,7 +12,11 @@ export default function App() {
       <header className="nav">
         <Link to="/" className="brand">NeuroForge</Link>
         <nav>
-          <Link to="/games/reaction">Reaction Game</Link>
+          {GAMES.map((game) => (
+            <Link key={game.id} to={game.route}>
+              {game.navLabel}
+            </Link>
+          ))}
           {firebaseReady ? (
             user ? (
               <button onClick={logout}>Log out</button>
@@ -31,7 +35,9 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/games/reaction" element={<ReactionGame />} />
+          {GAMES.map((game) => (
+            <Route key={game.id} path={game.route} element={<game.component />} />
+          ))}
         </Routes>
       </main>
     </div>

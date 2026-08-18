@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAuth } from "../context/AuthContext.jsx";
-import { saveScore } from "../lib/scores.js";
-
-const STATE = {
-  IDLE: "idle",
-  WAITING: "waiting",
-  READY: "ready",
-  TOO_SOON: "too_soon",
-  RESULT: "result",
-};
+import { useAuth } from "../../context/AuthContext.jsx";
+import { saveScore } from "../../lib/scores.js";
+import { STATE, randomDelay, labelFor, colorFor } from "./config.js";
 
 export default function ReactionGame() {
   const { user } = useAuth();
@@ -26,11 +19,10 @@ export default function ReactionGame() {
     setReactionMs(null);
     setSaved(false);
     setSaveError(null);
-    const delay = 1000 + Math.random() * 3000;
     timeoutRef.current = setTimeout(() => {
       startRef.current = performance.now();
       setState(STATE.READY);
-    }, delay);
+    }, randomDelay());
   }, []);
 
   const handleClick = useCallback(async () => {
@@ -66,15 +58,8 @@ export default function ReactionGame() {
     [handleClick]
   );
 
-  const label = {
-    [STATE.IDLE]: "Click to start",
-    [STATE.WAITING]: "Wait for green...",
-    [STATE.READY]: "Click now!",
-    [STATE.TOO_SOON]: "Too soon! Click to retry",
-    [STATE.RESULT]: `${reactionMs} ms — click to retry`,
-  }[state];
-
-  const color = state === STATE.READY ? "#2e7d32" : state === STATE.TOO_SOON ? "#c62828" : "#333";
+  const label = labelFor(state, reactionMs);
+  const color = colorFor(state);
 
   return (
     <section>

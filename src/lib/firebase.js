@@ -16,7 +16,7 @@ const firebaseConfig = {
 // local-only behavior instead of crashing on a missing config.
 export const firebaseReady = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
-const app = firebaseReady
+export const app = firebaseReady
   ? getApps()[0] ?? initializeApp(firebaseConfig)
   : null;
 

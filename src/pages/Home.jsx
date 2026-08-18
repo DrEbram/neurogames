@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { GAMES } from "../games/registry.js";
 
 export default function Home() {
   const { firebaseReady } = useAuth();
@@ -19,9 +20,11 @@ export default function Home() {
       )}
 
       <ul>
-        <li>
-          <Link to="/games/reaction">Reaction Time Test</Link>
-        </li>
+        {GAMES.map((game) => (
+          <li key={game.id}>
+            <Link to={game.route}>{game.title}</Link>
+          </li>
+        ))}
       </ul>
     </section>
   );
