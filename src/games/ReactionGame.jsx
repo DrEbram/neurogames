@@ -15,6 +15,7 @@ export default function ReactionGame() {
   const [state, setState] = useState(STATE.IDLE);
   const [reactionMs, setReactionMs] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState(null);
   const timeoutRef = useRef(null);
   const startRef = useRef(0);
 
@@ -24,6 +25,7 @@ export default function ReactionGame() {
     setState(STATE.WAITING);
     setReactionMs(null);
     setSaved(false);
+    setSaveError(null);
     const delay = 1000 + Math.random() * 3000;
     timeoutRef.current = setTimeout(() => {
       startRef.current = performance.now();
@@ -45,10 +47,24 @@ export default function ReactionGame() {
       const ms = Math.round(performance.now() - startRef.current);
       setReactionMs(ms);
       setState(STATE.RESULT);
-      await saveScore({ game: "reaction", value: ms, userId: user?.uid });
-      setSaved(true);
+      try {
+        await saveScore({ game: "reaction", value: ms, userId: user?.uid });
+        setSaved(true);
+      } catch (err) {
+        setSaveError(err.message ?? "Couldn't save score.");
+      }
     }
   }, [state, start, user]);
+
+  const handleKeyDown = useCallback(
+    (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleClick();
+      }
+    },
+    [handleClick]
+  );
 
   const label = {
     [STATE.IDLE]: "Click to start",
@@ -65,7 +81,11 @@ export default function ReactionGame() {
       <h1>Reaction Time Test</h1>
       <p>Click the box, wait for it to turn green, then click as fast as you can.</p>
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={label}
         onClick={handleClick}
+        onKeyDown={handleKeyDown}
         style={{
           background: color,
           color: "white",
@@ -82,7 +102,13 @@ export default function ReactionGame() {
         {label}
       </div>
       {state === STATE.RESULT && (
-        <p>{saved ? "Score saved." : "Saving score..."}</p>
+        <p>
+          {saveError
+            ? `Score not saved: ${saveError}`
+            : saved
+            ? "Score saved."
+            : "Saving score..."}
+        </p>
       )}
     </section>
   );

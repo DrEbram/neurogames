@@ -1,4 +1,4 @@
-import { addDoc, collection, getDocs, orderBy, query, limit } from "firebase/firestore";
+import { addDoc, collection, getDocs, orderBy, query, limit, where } from "firebase/firestore";
 import { db, firebaseReady } from "./firebase";
 
 const LOCAL_KEY = "neuroforge_local_scores";
@@ -41,9 +41,10 @@ export async function fetchTopScores(game, count = 10) {
 
   const q = query(
     collection(db, "scores"),
+    where("game", "==", game),
     orderBy("value", "asc"),
     limit(count)
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d) => d.data()).filter((s) => s.game === game);
+  return snap.docs.map((d) => d.data());
 }

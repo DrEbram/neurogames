@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// DRAFT — not deployed. Review before running `firebase deploy --only
+// firestore:rules` against a real project.
+//
+// Goals:
+// - Anyone can read scores (leaderboards are public).
+// - Writes are append-only: no client can edit or delete a score once
+//   saved, so nobody can quietly rewrite the leaderboard after the fact.
+// - A score's userId must match the authenticated caller (or be exactly
+//   "anonymous" for signed-out play), so nobody can write scores under
+//   someone else's uid.
+// - Basic shape/range validation so a client can't write garbage data
+//   (wrong types, negative or absurdly fast "reaction" times, unknown
+//   game ids).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /scores/{scoreId} {
+      allow read: if true;
+
+      allow create: if isValidScore();
+      allow update, delete: if false;
+
+      function isValidScore() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['game', 'value', 'userId', 'createdAt'])
+          && data.game in ['reaction']
+          && data.value is number
+          && data.value > 0
+          && data.value < 10000
+          && data.userId is string
+          && (data.userId == 'anonymous' || data.userId == request.auth.uid)
+          && data.createdAt is number;
+      }
+    }
+  }
+}
